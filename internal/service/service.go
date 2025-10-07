@@ -1,4 +1,4 @@
-package handler
+package service
 
 import (
 	"context"
@@ -16,7 +16,7 @@ type Handler struct {
 	db    *database.Postgres
 	kafka *kafka.Writer
 	rd    *redis.Client
-	us    *UserService
+	Us    *UserService
 }
 
 type UserService struct {

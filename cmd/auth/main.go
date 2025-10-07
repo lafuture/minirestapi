@@ -6,6 +6,7 @@ import (
 	"myapp/config"
 	"myapp/internal/database"
 	"myapp/internal/handler"
+	"myapp/internal/service"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
@@ -43,15 +44,16 @@ func main() {
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
 
-	h := handler.NewHandler(db, writer, rd)
+	h := service.NewHandler(db, writer, rd)
+	wrapper := handler.HandlerWrapper{h}
 
-	r.Post("/signup", h.Register)
-	r.Post("/login", h.Login)
-	r.Get("/page/{id}", h.GetPage)
-	r.Get("/pages", h.GetPages)
-	r.Post("/page", h.MakePage)
-	r.Put("/page/{id}", h.EditPage)
-	r.Get("/pages/last", h.GetLastPages)
+	r.Post("/signup", wrapper.Register)
+	r.Post("/login", wrapper.Login)
+	r.Get("/page/{id}", wrapper.GetPage)
+	r.Get("/pages", wrapper.GetPages)
+	r.Post("/page", wrapper.MakePage)
+	r.Put("/page/{id}", wrapper.EditPage)
+	r.Get("/pages/last", wrapper.GetLastPages)
 
 	http.ListenAndServe(":3333", r)
 }
