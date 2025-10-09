@@ -11,11 +11,7 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-type Postgres struct {
-	db *pgx.Conn
-}
-
-func New(Url string) (*Postgres, error) {
+func New(Url string) (*pgx.Conn, error) {
 	db, err := pgx.Connect(context.Background(), Url)
 	if err != nil {
 		log.Fatal("Не удалось подключиться к базе:", err)
@@ -37,5 +33,5 @@ func New(Url string) (*Postgres, error) {
 
 	log.Println("Миграции успешно применены")
 
-	return &Postgres{db: db}, nil
+	return db, nil
 }

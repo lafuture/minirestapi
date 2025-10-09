@@ -4,30 +4,24 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"myapp/internal/database"
 	"myapp/internal/models"
+	"myapp/internal/repository"
 	"time"
 
 	"github.com/redis/go-redis/v9"
 	"github.com/segmentio/kafka-go"
 )
 
-type Handler struct {
-	db    *database.Postgres
-	kafka *kafka.Writer
-	rd    *redis.Client
-	Us    *UserService
-}
-
 type UserService struct {
-	db    *database.Postgres
+	db    *repository.Repository
 	kafka *kafka.Writer
 	rd    *redis.Client
 }
 
-func NewHandler(db *database.Postgres, kafka *kafka.Writer, rd *redis.Client) *Handler {
-	return &Handler{db: db, kafka: kafka, rd: rd}
+func NewUserService(rep *repository.Repository, kafka *kafka.Writer, rd *redis.Client) *UserService {
+	return &UserService{db: rep, kafka: kafka, rd: rd}
 }
+
 func (us *UserService) RegisterUser(ctx context.Context, req models.RegisterRequest) (*models.User, error) {
 	if _, err := us.db.GetUserByName(req.Name); err == nil {
 		return nil, fmt.Errorf("Пользователь уже существует")

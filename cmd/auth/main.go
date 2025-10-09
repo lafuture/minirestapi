@@ -6,6 +6,7 @@ import (
 	"myapp/config"
 	"myapp/internal/database"
 	"myapp/internal/handler"
+	"myapp/internal/repository"
 	"myapp/internal/service"
 	"net/http"
 
@@ -44,16 +45,17 @@ func main() {
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
 
-	h := service.NewHandler(db, writer, rd)
-	wrapper := handler.HandlerWrapper{h}
+	repo := repository.NewRepository(db)
+	usrv := service.NewUserService(repo, writer, rd)
+	hand := handler.NewHandler(usrv)
 
-	r.Post("/signup", wrapper.Register)
-	r.Post("/login", wrapper.Login)
-	r.Get("/page/{id}", wrapper.GetPage)
-	r.Get("/pages", wrapper.GetPages)
-	r.Post("/page", wrapper.MakePage)
-	r.Put("/page/{id}", wrapper.EditPage)
-	r.Get("/pages/last", wrapper.GetLastPages)
+	r.Post("/signup", hand.Register)
+	r.Post("/login", hand.Login)
+	r.Get("/page/{id}", hand.GetPage)
+	r.Get("/pages", hand.GetPages)
+	r.Post("/page", hand.MakePage)
+	r.Put("/page/{id}", hand.EditPage)
+	r.Get("/pages/last", hand.GetLastPages)
 
 	http.ListenAndServe(":3333", r)
 }

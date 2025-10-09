@@ -11,11 +11,15 @@ import (
 	"github.com/go-chi/chi/v5"
 )
 
-type HandlerWrapper struct {
-	*service.Handler
+type Handler struct {
+	Us *service.UserService
 }
 
-func (h HandlerWrapper) Register(w http.ResponseWriter, r *http.Request) {
+func NewHandler(us *service.UserService) *Handler {
+	return &Handler{Us: us}
+}
+
+func (h Handler) Register(w http.ResponseWriter, r *http.Request) {
 	var req models.RegisterRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
@@ -32,7 +36,7 @@ func (h HandlerWrapper) Register(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte(fmt.Sprintf("Пользователь %s успешно создан", user.Name)))
 }
 
-func (h HandlerWrapper) Login(w http.ResponseWriter, r *http.Request) {
+func (h Handler) Login(w http.ResponseWriter, r *http.Request) {
 	var req models.LoginRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
@@ -49,7 +53,7 @@ func (h HandlerWrapper) Login(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte(fmt.Sprintf("Пользователь %s успешно залогинился", user.Name)))
 }
 
-func (h HandlerWrapper) GetPage(w http.ResponseWriter, r *http.Request) {
+func (h Handler) GetPage(w http.ResponseWriter, r *http.Request) {
 	PageId := chi.URLParam(r, "id")
 	IntPageId, err := strconv.Atoi(PageId)
 	if err != nil {
@@ -69,7 +73,7 @@ func (h HandlerWrapper) GetPage(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func (h HandlerWrapper) GetPages(w http.ResponseWriter, r *http.Request) {
+func (h Handler) GetPages(w http.ResponseWriter, r *http.Request) {
 	p, err := h.Us.GetPagesForUser()
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
@@ -81,7 +85,7 @@ func (h HandlerWrapper) GetPages(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func (h HandlerWrapper) MakePage(w http.ResponseWriter, r *http.Request) {
+func (h Handler) MakePage(w http.ResponseWriter, r *http.Request) {
 	var req models.PageRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
@@ -98,7 +102,7 @@ func (h HandlerWrapper) MakePage(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte("Страница успешно создана"))
 }
 
-func (h HandlerWrapper) EditPage(w http.ResponseWriter, r *http.Request) {
+func (h Handler) EditPage(w http.ResponseWriter, r *http.Request) {
 	PageId := chi.URLParam(r, "id")
 	IntPageId, err := strconv.Atoi(PageId)
 	if err != nil {
@@ -120,7 +124,7 @@ func (h HandlerWrapper) EditPage(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte("Страница успешно отредактирована"))
 }
 
-func (h HandlerWrapper) GetLastPages(w http.ResponseWriter, r *http.Request) {
+func (h Handler) GetLastPages(w http.ResponseWriter, r *http.Request) {
 	data, err := h.Us.GetLastPagesForUser()
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)

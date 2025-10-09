@@ -1,13 +1,23 @@
-package database
+package repository
 
 import (
 	"context"
 	"fmt"
 	"myapp/internal/models"
+
+	"github.com/jackc/pgx/v5"
 )
 
-func (p *Postgres) RegisterUser(m models.User) error {
-	_, err := p.db.Exec(context.Background(),
+type Repository struct {
+	db *pgx.Conn
+}
+
+func NewRepository(db *pgx.Conn) *Repository {
+	return &Repository{db: db}
+}
+
+func (rep *Repository) RegisterUser(m models.User) error {
+	_, err := rep.db.Exec(context.Background(),
 		"INSERT INTO users (name, password, mail) VALUES ($1, $2, $3)",
 		m.Name, m.Password, m.Mail)
 	if err != nil {
@@ -17,9 +27,9 @@ func (p *Postgres) RegisterUser(m models.User) error {
 	return nil
 }
 
-func (p *Postgres) GetUserByName(name string) (models.User, error) {
+func (rep *Repository) GetUserByName(name string) (models.User, error) {
 	var user models.User
-	err := p.db.QueryRow(context.Background(),
+	err := rep.db.QueryRow(context.Background(),
 		"SELECT * FROM users WHERE name = $1", name).
 		Scan(&user.Id, &user.Name, &user.Password, &user.Mail)
 	if err != nil {
@@ -29,8 +39,8 @@ func (p *Postgres) GetUserByName(name string) (models.User, error) {
 	return user, nil
 }
 
-func (p *Postgres) MakePage(m models.PageRequest) error {
-	_, err := p.db.Exec(context.Background(),
+func (rep *Repository) MakePage(m models.PageRequest) error {
+	_, err := rep.db.Exec(context.Background(),
 		"INSERT INTO pages (name, text) VALUES ($1, $2)",
 		m.Name, m.Text)
 	if err != nil {
@@ -40,8 +50,8 @@ func (p *Postgres) MakePage(m models.PageRequest) error {
 	return nil
 }
 
-func (p *Postgres) EditPage(id int, m models.PageRequest) error {
-	_, err := p.db.Exec(context.Background(),
+func (rep *Repository) EditPage(id int, m models.PageRequest) error {
+	_, err := rep.db.Exec(context.Background(),
 		"UPDATE pages SET name = $1, text = $2 WHERE id = $3",
 		m.Name, m.Text, id)
 	if err != nil {
@@ -51,9 +61,9 @@ func (p *Postgres) EditPage(id int, m models.PageRequest) error {
 	return nil
 }
 
-func (p *Postgres) GetPage(id int) (models.Page, error) {
+func (rep *Repository) GetPage(id int) (models.Page, error) {
 	var page models.Page
-	err := p.db.QueryRow(context.Background(),
+	err := rep.db.QueryRow(context.Background(),
 		"SELECT id, name, text FROM pages WHERE id = $1", id).
 		Scan(&page.Id, &page.Name, &page.Text)
 	if err != nil {
@@ -63,8 +73,8 @@ func (p *Postgres) GetPage(id int) (models.Page, error) {
 	return page, nil
 }
 
-func (p *Postgres) GetPages() ([]models.Page, error) {
-	rows, err := p.db.Query(context.Background(), "SELECT id, name, text FROM pages")
+func (rep *Repository) GetPages() ([]models.Page, error) {
+	rows, err := rep.db.Query(context.Background(), "SELECT id, name, text FROM pages")
 	if err != nil {
 		return nil, fmt.Errorf("Не удалось посмотреть все статьи: %w", err)
 	}
@@ -82,6 +92,6 @@ func (p *Postgres) GetPages() ([]models.Page, error) {
 	return pages, nil
 }
 
-func (p *Postgres) Close() {
-	p.db.Close(context.Background())
+func (rep *Repository) Close() {
+	rep.db.Close(context.Background())
 }
